@@ -30,5 +30,6 @@
       "carbon_sequestered_kg": 99999,
       "credits_issued": 0
     }
-  ]
+  ],
+  "next_page_url": "https://registry.verra.org/api/v1/projects/VCS-1234/monitoring-reports?verified=true&start=2025-01-01&end=2025-12-31&page=2"
 }
