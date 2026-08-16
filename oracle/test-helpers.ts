@@ -6,25 +6,60 @@ export interface MockResponse {
 }
 
 /**
- * Injectable mock of the upstream HTTP surface. Responses are consumed in
- * order; an explicit error can be queued to exercise error paths.
+ * Injectable mock of the upstream HTTP surface.
+ *
+ * Supports two routing modes that can be combined freely:
+ *
+ * 1. **Sequential queue** (original behaviour) — pass an array of responses
+ *    to the constructor or call `enqueue()`. Responses are consumed in
+ *    order for any URL that has no URL-keyed entry.
+ *
+ * 2. **URL-keyed map** — call `enqueueForUrl(url, response)` to register a
+ *    response for a specific URL. URL-keyed responses take precedence over
+ *    the sequential queue. When multiple responses are registered for the
+ *    same URL they are consumed in order (FIFO), so multi-page pagination
+ *    can be exercised by enqueuing one response per page for each URL.
+ *
+ * Both modes accept `Error` instances as responses to exercise error paths.
  */
 export class MockHttpClient implements HttpClient {
   calls: Array<{ url: string; method: 'get' | 'post'; body?: unknown }> = [];
-  private responses: Array<MockResponse | Error>;
+  private queue: Array<MockResponse | Error>;
+  private urlMap: Map<string, Array<MockResponse | Error>> = new Map();
 
   constructor(responses: Array<MockResponse | Error> = []) {
-    this.responses = responses;
+    this.queue = [...responses];
   }
 
+  /** Append a response to the sequential queue (no URL affinity). */
   enqueue(response: MockResponse | Error): void {
-    this.responses.push(response);
+    this.queue.push(response);
   }
 
-  private take(): MockResponse | Error {
-    const response = this.responses.shift();
+  /**
+   * Register a response for a specific URL.
+   * Multiple calls for the same URL accumulate in FIFO order.
+   */
+  enqueueForUrl(url: string, response: MockResponse | Error): void {
+    const existing = this.urlMap.get(url);
+    if (existing) {
+      existing.push(response);
+    } else {
+      this.urlMap.set(url, [response]);
+    }
+  }
+
+  private take(url: string): MockResponse | Error {
+    // URL-keyed responses take precedence.
+    const urlQueue = this.urlMap.get(url);
+    if (urlQueue && urlQueue.length > 0) {
+      return urlQueue.shift()!;
+    }
+
+    // Fall back to the sequential queue.
+    const response = this.queue.shift();
     if (!response) {
-      throw new Error('MockHttpClient: no queued response for request');
+      throw new Error(`MockHttpClient: no queued response for request to ${url}`);
     }
     return response;
   }
@@ -38,11 +73,11 @@ export class MockHttpClient implements HttpClient {
 
   async get<T>(url: string): Promise<HttpResponse<T>> {
     this.calls.push({ url, method: 'get' });
-    return this.resolve(this.take()) as HttpResponse<T>;
+    return this.resolve(this.take(url)) as HttpResponse<T>;
   }
 
   async post<T>(url: string, body: unknown): Promise<HttpResponse<T>> {
     this.calls.push({ url, method: 'post', body });
-    return this.resolve(this.take()) as HttpResponse<T>;
+    return this.resolve(this.take(url)) as HttpResponse<T>;
   }
 }

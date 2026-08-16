@@ -1,0 +1,24 @@
+{
+  "reports": [
+    {
+      "report_id": "MR-2024-0115",
+      "verification_status": "VERIFIED",
+      "verification_date": "2025-08-20",
+      "reporting_period_start": "2025-07-01",
+      "reporting_period_end": "2025-09-30",
+      "methodology": "VERRA-VCS",
+      "carbon_sequestered_kg": 52000,
+      "credits_issued": 52
+    },
+    {
+      "report_id": "MR-2024-0116",
+      "verification_status": "PENDING",
+      "verification_date": "2025-10-05",
+      "reporting_period_start": "2025-10-01",
+      "reporting_period_end": "2025-12-31",
+      "methodology": "VERRA-VCS",
+      "carbon_sequestered_kg": 45000,
+      "credits_issued": 0
+    }
+  ]
+}
