@@ -47,6 +47,8 @@ export type VerraMonitoringReport = z.infer<typeof VerraMonitoringReportSchema>;
 
 export const VerraReportListSchema = z.object({
   reports: z.array(VerraMonitoringReportSchema),
+  /** Absolute URL for the next page of results, absent when this is the last page. */
+  next_page_url: z.string().url().optional(),
 });
 
 // ─────────────────────────── Satellite imagery ─────────────────────────

@@ -1,4 +1,5 @@
 {
+  "next_page_url": "https://registry.verra.org/api/v1/projects/VCS-1234/monitoring-reports?verified=true&page=2",
   "reports": [
     {
       "report_id": "MR-2024-0112",
@@ -9,16 +10,6 @@
       "methodology": "VERRA-VCS",
       "carbon_sequestered_kg": 50000,
       "credits_issued": 50
-    },
-    {
-      "report_id": "MR-2024-0113",
-      "verification_status": "VERIFIED",
-      "verification_date": "2025-05-12",
-      "reporting_period_start": "2025-04-01",
-      "reporting_period_end": "2025-06-30",
-      "methodology": "VERRA-VCS",
-      "carbon_sequestered_kg": 47000,
-      "credits_issued": 47
     },
     {
       "report_id": "MR-2024-0114",
